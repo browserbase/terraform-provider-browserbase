@@ -1,0 +1,51 @@
+# Based on HashiCorp scaffold 5b17d911ca3ca66b3a2a86824611e75d68e8b837.
+# Local preparation only. A reviewed source identity and signing key are required.
+version: 2
+project_name: terraform-provider-browserbase
+before:
+  hooks:
+    - python3 scripts/check_release_identity.py
+builds:
+  - env:
+      - CGO_ENABLED=0
+    mod_timestamp: '{{ .CommitTimestamp }}'
+    flags: [-trimpath]
+    ldflags:
+      - '-s -w -X main.version={{ .Version }} -X main.providerAddress={{ .Env.PROVIDER_SOURCE }}'
+    binary: '{{ .ProjectName }}_v{{ .Version }}'
+    goos: [darwin, linux, windows]
+    goarch: [amd64, arm64]
+    ignore:
+      - goos: windows
+        goarch: arm64
+archives:
+  - formats: [zip]
+    name_template: '{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}'
+    files: [LICENSE]
+checksum:
+  name_template: '{{ .ProjectName }}_{{ .Version }}_SHA256SUMS'
+  algorithm: sha256
+  extra_files:
+    - glob: terraform-registry-manifest.json
+      name_template: '{{ .ProjectName }}_{{ .Version }}_manifest.json'
+signs:
+  - artifacts: checksum
+    args:
+      - --batch
+      - --local-user
+      - '{{ .Env.GPG_FINGERPRINT }}'
+      - --output
+      - '${signature}'
+      - --detach-sign
+      - '${artifact}'
+release:
+  github:
+    owner: "{{ .Env.GITHUB_REPOSITORY_OWNER }}"
+    name: terraform-provider-browserbase
+  draft: true
+  prerelease: auto
+  extra_files:
+    - glob: terraform-registry-manifest.json
+      name_template: '{{ .ProjectName }}_{{ .Version }}_manifest.json'
+changelog:
+  disable: true

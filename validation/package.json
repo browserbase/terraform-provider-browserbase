@@ -1,0 +1,12 @@
+{
+  "name": "browserbase-provider-session-validation",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@browserbasehq/stagehand": "4.3.0",
+    "standardwebhooks": "1.4.2"
+  },
+  "scripts": {
+    "test": "node webhook-receiver.mjs selftest"
+  }
+}

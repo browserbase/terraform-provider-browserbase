@@ -1,0 +1,59 @@
+# Manual, signed DRAFT release only. Configure the protected provider-release
+# environment and review ownership/namespace before enabling this workflow.
+name: Prepare draft release
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing reviewed semantic-version tag, such as v0.2.0-beta.1
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  validate-input:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate tag syntax
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || exit 1
+  verify:
+    needs: validate-input
+    uses: ./.github/workflows/test.yml
+    with:
+      revision: ${{ inputs.release_tag }}
+  draft:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: provider-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.release_tag }}
+          fetch-depth: 0
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: "1.27.0"
+      - name: Verify approved Registry identity
+        env:
+          PROVIDER_SOURCE: ${{ vars.PROVIDER_SOURCE }}
+        run: python3 scripts/check_release_identity.py
+      - name: Import approved release signing key
+        id: signing
+        uses: crazy-max/ghaction-import-gpg@2dc316deee8e90f13e1a351ab510b4d5bc0c82cd # Official scaffold pin
+        with:
+          gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
+          passphrase: ${{ secrets.PASSPHRASE }}
+      - name: Prepare signed draft assets
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # Official scaffold pin
+        with:
+          version: v2.20.5
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GPG_FINGERPRINT: ${{ steps.signing.outputs.fingerprint }}
+          PROVIDER_SOURCE: ${{ vars.PROVIDER_SOURCE }}
