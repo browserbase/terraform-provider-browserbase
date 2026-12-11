@@ -124,6 +124,12 @@ func TestNativeProjectAliases(t *testing.T) {
 		}
 	}()
 	run(0, "apply", "-auto-approve", "-no-color", "-input=false")
+	a.mu.Lock()
+	correctBuildVersion := len(a.userAgents) == 1 && a.userAgents["terraform-provider-browserbase/0.2.0"]
+	a.mu.Unlock()
+	if !correctBuildVersion {
+		t.Fatal("provider build version did not reach the API client's User-Agent")
+	}
 	run(0, "plan", "-detailed-exitcode", "-no-color", "-input=false")
 	var state struct {
 		Values struct {

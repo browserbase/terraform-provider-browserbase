@@ -164,7 +164,7 @@ func (a *mockAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 func testFactories(t *testing.T, a *mockAPI) map[string]func() (tfprotov6.ProviderServer, error) {
 	s := httptest.NewServer(a)
 	t.Cleanup(s.Close)
-	c, err := client.New(s.URL, "mock-only", time.Second)
+	c, err := client.New(s.URL, "mock-only", time.Second, "test")
 	if err != nil {
 		t.Fatal(err)
 	}

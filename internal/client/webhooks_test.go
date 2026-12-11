@@ -25,7 +25,7 @@ func TestWebhookFailuresNoRetryOrDisclosure(t *testing.T) {
 				w.Write([]byte(`{"secret":"reflected-secret"}`))
 			}))
 			defer s.Close()
-			c, _ := New(s.URL, "mock-key", time.Second)
+			c, _ := New(s.URL, "mock-key", time.Second, "test")
 			_, err := c.CreateWebhook(context.Background(), WebhookFields{Endpoint: "https://example.com", EventTypes: []string{"sessions.navigations.blocked"}})
 			var he *HTTPError
 			if !errors.As(err, &he) || he.Status != status || calls.Load() != 1 {
@@ -43,7 +43,7 @@ func TestWebhookFailuresNoRetryOrDisclosure(t *testing.T) {
 func TestDeleteMissingWebhookIsIdempotent(t *testing.T) {
 	s := httptest.NewServer(http.NotFoundHandler())
 	defer s.Close()
-	c, _ := New(s.URL, "mock-key", time.Second)
+	c, _ := New(s.URL, "mock-key", time.Second, "test")
 	if err := c.DeleteWebhook(context.Background(), "id"); err != nil {
 		t.Fatal(err)
 	}

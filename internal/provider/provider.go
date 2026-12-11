@@ -61,7 +61,7 @@ func (p *BrowserbaseProvider) Configure(ctx context.Context, req provider.Config
 			base = p.testBaseURL
 		}
 		var err error
-		c, err = client.New(base, key, 20*time.Second)
+		c, err = client.New(base, key, 20*time.Second, p.version)
 		if err != nil {
 			resp.Diagnostics.AddError("Browserbase authentication configuration", err.Error())
 			return
