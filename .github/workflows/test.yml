@@ -48,6 +48,9 @@ jobs:
       - run: terraform fmt -check -recursive examples
       - working-directory: validation
         run: npm ci --ignore-scripts --no-audit --no-fund && npm test
+      - name: Check session example setup without opening a browser
+        working-directory: examples/session-binding
+        run: npm ci --ignore-scripts --no-audit --no-fund && npm run check
   packages:
     needs: test
     runs-on: ubuntu-latest

@@ -1,9 +1,9 @@
 # Maintainer release procedure
 
-Repository: https://github.com/browserbase/terraform-provider-browserbase  
-Provider source: `registry.terraform.io/browserbase/browserbase`  
-Initial maintainer: [Alex Qiu (@aq17)](https://github.com/aq17)  
-First planned version: `0.2.0-beta.1`
+- Repository: https://github.com/browserbase/terraform-provider-browserbase
+- Provider source: `registry.terraform.io/browserbase/browserbase`
+- Initial maintainer: [Alex Qiu (@aq17)](https://github.com/aq17)
+- First planned version: `0.2.0-beta.1`
 
 The provider has not been published to the Terraform Registry. There is no
 release tag or GitHub release yet. The manual release workflow prepares a signed

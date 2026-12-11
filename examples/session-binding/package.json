@@ -1,0 +1,15 @@
+{
+  "name": "browserbase-policy-session-example",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "check": "node session.mjs --check",
+    "start": "node session.mjs"
+  },
+  "dependencies": {
+    "@browserbasehq/stagehand": "4.3.0"
+  }
+}
