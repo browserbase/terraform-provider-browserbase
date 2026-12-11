@@ -1,9 +1,14 @@
 # Maintainer release procedure
 
 - Repository: https://github.com/browserbase/terraform-provider-browserbase
-- Provider source: `registry.terraform.io/browserbase/browserbase`
+- Intended repository name: `terraform-provider-browserbase-policies-webhooks`
+- Provider source: `registry.terraform.io/browserbase/browserbase-policies-webhooks`
 - Initial maintainer: [Alex Qiu (@aq17)](https://github.com/aq17)
 - First planned version: `0.2.0-beta.1`
+
+An organization ruleset currently blocks the repository rename. An organization
+admin must enable the rename before the first release; the release identity check
+intentionally rejects the old repository name.
 
 The provider has not been published to the Terraform Registry. There is no
 release tag or GitHub release yet. The manual release workflow prepares a signed
@@ -23,7 +28,7 @@ release tag or GitHub release yet. The manual release workflow prepares a signed
 The initial maintainer coordinates signing-key custody and Registry access.
 Before the first release:
 
-- Set repository variable `PROVIDER_SOURCE=registry.terraform.io/browserbase/browserbase`.
+- Set repository variable `PROVIDER_SOURCE=registry.terraform.io/browserbase/browserbase-policies-webhooks`.
 - Configure the `provider-release` environment with required reviewers.
 - Create or select a dedicated release-signing RSA key under the organization's
   key-management policy. The Registry does not accept ECC signing keys.
@@ -37,8 +42,9 @@ Before the first release:
 - Before signing a release, confirm the custodian can recover the key and
   document how a compromised key would be replaced in the Registry and CI.
 
-No signing key or protected release environment is configured yet. Resolve these
-items before running the signed draft workflow.
+The protected `provider-release` environment and `PROVIDER_SOURCE` variable are
+configured in GitHub. Signing secrets and Registry namespace access still need
+to be configured or confirmed before running the signed draft workflow.
 
 ## Prepare and inspect a draft
 
@@ -56,7 +62,7 @@ items before running the signed draft workflow.
    **Publish > Provider** flow to register the repository under `browserbase`.
    The Registry requires a public repository and finalized release assets.
 2. In a clean directory without a filesystem mirror override, run `terraform init`
-   with `browserbase/browserbase` pinned to the released version. Confirm the
+   with `browserbase/browserbase-policies-webhooks` pinned to the released version. Confirm the
    source/version in the lock file and validate the configuration.
 3. Record the release and CI links. Any live resource evaluation should use a
    designated test project, bounded resources and explicit cleanup.
@@ -64,6 +70,14 @@ items before running the signed draft workflow.
 Users migrating preview state must first back it up, install the new provider,
 run `terraform state replace-provider` with the old/new sources, and inspect the
 plan. Do not automatically rewrite customer state.
+
+For state created with the original unpublished preview, the explicit command is:
+
+```sh
+terraform state replace-provider \
+  registry.terraform.io/browserbase/browserbase \
+  registry.terraform.io/browserbase/browserbase-policies-webhooks
+```
 
 References: [publishing requirements](https://developer.hashicorp.com/terraform/registry/providers/publishing),
 [namespace permissions](https://developer.hashicorp.com/terraform/cloud-docs/public-namespace)

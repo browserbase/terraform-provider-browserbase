@@ -1,7 +1,7 @@
 # Based on HashiCorp scaffold 5b17d911ca3ca66b3a2a86824611e75d68e8b837.
 # Local preparation only. A reviewed source identity and signing key are required.
 version: 2
-project_name: terraform-provider-browserbase
+project_name: terraform-provider-browserbase-policies-webhooks
 before:
   hooks:
     - python3 scripts/check_release_identity.py
@@ -41,7 +41,7 @@ signs:
 release:
   github:
     owner: "{{ .Env.GITHUB_REPOSITORY_OWNER }}"
-    name: terraform-provider-browserbase
+    name: terraform-provider-browserbase-policies-webhooks
   draft: true
   prerelease: auto
   extra_files:

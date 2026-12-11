@@ -2,7 +2,7 @@ terraform {
   required_version = ">= 1.11"
   required_providers {
     browserbase = {
-      source  = "registry.terraform.io/browserbase/browserbase"
+      source  = "registry.terraform.io/browserbase/browserbase-policies-webhooks"
       version = "0.2.0-beta.1"
     }
   }

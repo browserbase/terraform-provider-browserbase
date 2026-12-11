@@ -1,9 +1,9 @@
 .PHONY: build test testacc check package install-local
 VERSION ?= 0.2.0-beta.1
-PROVIDER_SOURCE ?= registry.terraform.io/browserbase/browserbase
+PROVIDER_SOURCE ?= registry.terraform.io/browserbase/browserbase-policies-webhooks
 
 build:
-	go build -trimpath -ldflags="-X main.version=$(VERSION) -X main.providerAddress=$(PROVIDER_SOURCE)" -o bin/terraform-provider-browserbase .
+	go build -trimpath -ldflags="-X main.version=$(VERSION) -X main.providerAddress=$(PROVIDER_SOURCE)" -o bin/terraform-provider-browserbase-policies-webhooks .
 test:
 	TF_ACC= go test -race ./...
 testacc:

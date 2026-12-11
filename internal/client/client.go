@@ -108,7 +108,7 @@ func (c *Client) request(ctx context.Context, method, resource string, in, out a
 	}
 	req.Header.Set("X-BB-API-Key", c.apiKey)
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("User-Agent", "terraform-provider-browserbase/"+c.version)
+	req.Header.Set("User-Agent", "terraform-provider-browserbase-policies-webhooks/"+c.version)
 	// Deliberately no request retries: a timed-out POST may have created a policy.
 	res, err := c.http.Do(req)
 	if err != nil {

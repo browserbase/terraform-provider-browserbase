@@ -1,4 +1,4 @@
-# Browserbase community Terraform provider
+# Browserbase Navigation Policies & Webhooks
 
 Manage Browserbase navigation policies and webhook registrations as code, using
 existing public APIs. Multiple projects use provider aliases with separate keys.
@@ -13,7 +13,7 @@ terraform {
   required_version = ">= 1.11"
   required_providers {
     browserbase = {
-      source  = "browserbase/browserbase"
+      source  = "browserbase/browserbase-policies-webhooks"
       version = "0.2.0-beta.1"
     }
   }
@@ -39,6 +39,15 @@ Until publication, `make install-local` prints the project-local CLI config path
 set `TF_CLI_CONFIG_FILE` to that path to use the local mirror.
 
 ## Scope
+
+The Registry provider is `browserbase/browserbase-policies-webhooks`. Examples
+use `browserbase` as its local name, retaining the `browserbase_navigation_policy`
+and `browserbase_webhook` resource types. This provider manages only the two
+resource types below.
+
+The earlier unpublished preview used `browserbase/browserbase`. If you have
+preview state, back it up and follow the source migration instructions in
+[the release procedure](RELEASE.md) before switching identities.
 
 - Navigation policy create, read, update, delete, UUID import and drift detection.
 - Webhook registration create, read, update, delete, UUID import and subscriptions.

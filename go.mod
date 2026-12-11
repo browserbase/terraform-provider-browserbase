@@ -1,4 +1,4 @@
-module github.com/browserbase/terraform-provider-browserbase
+module github.com/browserbase/terraform-provider-browserbase-policies-webhooks
 
 go 1.26.0
 

@@ -7,10 +7,10 @@ import subprocess
 
 root = Path(__file__).resolve().parents[1]
 platform = json.loads(subprocess.check_output(["terraform", "version", "-json"], text=True))["platform"]
-address = "registry.terraform.io/browserbase/browserbase"
+address = "registry.terraform.io/browserbase/browserbase-policies-webhooks"
 mirror = root / "bin/mirror" / address / "0.2.0-beta.1" / platform
 mirror.mkdir(parents=True, exist_ok=True)
-shutil.copy2(root / "bin/terraform-provider-browserbase", mirror / "terraform-provider-browserbase_v0.2.0-beta.1")
+shutil.copy2(root / "bin/terraform-provider-browserbase-policies-webhooks", mirror / "terraform-provider-browserbase-policies-webhooks_v0.2.0-beta.1")
 config = root / "bin/terraform.rc"
 config.write_text('''provider_installation {
   filesystem_mirror {

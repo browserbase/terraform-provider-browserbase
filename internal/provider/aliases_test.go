@@ -28,7 +28,7 @@ func TestMain(m *testing.M) {
 	}
 	err := providerserver.Serve(context.Background(), func() framework.Provider {
 		return &BrowserbaseProvider{version: "0.2.0", testBaseURL: endpoint}
-	}, providerserver.ServeOpts{Address: "browserbase.local/local/browserbase"})
+	}, providerserver.ServeOpts{Address: "browserbase.local/local/browserbase-policies-webhooks"})
 	if err != nil {
 		os.Exit(1)
 	}
@@ -54,12 +54,12 @@ func TestNativeProjectAliases(t *testing.T) {
 		t.Fatal(err)
 	}
 	platform := runtime.GOOS + "_" + runtime.GOARCH
-	pluginDir := filepath.Join(dir, "mirror", "browserbase.local", "local", "browserbase", "0.2.0", platform)
+	pluginDir := filepath.Join(dir, "mirror", "browserbase.local", "local", "browserbase-policies-webhooks", "0.2.0", platform)
 	if err = os.MkdirAll(pluginDir, 0700); err != nil {
 		t.Fatal(err)
 	}
 	// Copy the native test executable so Terraform can spawn it normally on all OSes.
-	pluginName := "terraform-provider-browserbase_v0.2.0"
+	pluginName := "terraform-provider-browserbase-policies-webhooks_v0.2.0"
 	if runtime.GOOS == "windows" {
 		pluginName += ".exe"
 	}
@@ -72,12 +72,12 @@ func TestNativeProjectAliases(t *testing.T) {
 	}
 	mirror, _ := json.Marshal(filepath.Join(dir, "mirror"))
 	rc := filepath.Join(dir, "terraform.rc")
-	if err = os.WriteFile(rc, []byte("provider_installation {\n filesystem_mirror {\n path = "+string(mirror)+"\n include = [\"browserbase.local/local/browserbase\"]\n }\n}\n"), 0600); err != nil {
+	if err = os.WriteFile(rc, []byte("provider_installation {\n filesystem_mirror {\n path = "+string(mirror)+"\n include = [\"browserbase.local/local/browserbase-policies-webhooks\"]\n }\n}\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
 	header := `terraform {
  required_providers {
-  browserbase = {source="browserbase.local/local/browserbase", version="0.2.0"}
+  browserbase = {source="browserbase.local/local/browserbase-policies-webhooks", version="0.2.0"}
  }
 }
 `
@@ -125,7 +125,7 @@ func TestNativeProjectAliases(t *testing.T) {
 	}()
 	run(0, "apply", "-auto-approve", "-no-color", "-input=false")
 	a.mu.Lock()
-	correctBuildVersion := len(a.userAgents) == 1 && a.userAgents["terraform-provider-browserbase/0.2.0"]
+	correctBuildVersion := len(a.userAgents) == 1 && a.userAgents["terraform-provider-browserbase-policies-webhooks/0.2.0"]
 	a.mu.Unlock()
 	if !correctBuildVersion {
 		t.Fatal("provider build version did not reach the API client's User-Agent")
