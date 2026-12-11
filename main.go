@@ -14,7 +14,7 @@ import (
 
 var version = "0.2.0-beta.1-dev"
 
-// Release builds supply the reviewed Registry identity; local builds stay private.
+// Local and release builds use this Registry identity; release builds may set it at build time.
 var providerAddress = "registry.terraform.io/browserbase/browserbase"
 
 func main() {

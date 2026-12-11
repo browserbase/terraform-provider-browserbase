@@ -80,9 +80,18 @@ terraform fmt -check -recursive examples
 ```
 
 Acceptance tests use real Terraform against local mock APIs and require no
-Browserbase credentials. Alias tests launch isolated provider processes. The
-webhook-receiver example selftest runs with `npm ci --ignore-scripts` and
-`npm test` in `validation`; the provider does not host this receiver.
+Browserbase credentials. Alias tests launch isolated provider processes.
+
+`validation/webhook-receiver.mjs` is a **test harness only; do not deploy it as a
+production receiver**. It discards events outside its configured test conditions
+and deliberately returns 503 for the first matching delivery to test retries and
+deduplication. Its signature/retry self-tests run with `npm ci --ignore-scripts`
+and `npm test` in `validation`. The provider does not host a receiver; use the
+[Browserbase webhook guide](https://docs.browserbase.com/platform/webhooks/verifying-deliveries)
+when implementing a production receiver.
+
+For a runnable session-binding example, see
+[its setup and environment instructions](examples/session-binding/README.md).
 
 See [release procedure](RELEASE.md), [support](SUPPORT.md),
 [provenance](PROVENANCE.md) and [MPL-2.0 license](LICENSE).

@@ -1,4 +1,7 @@
-// Private E2E receiver: random routes, loopback binding, no raw request/secret logs.
+// TEST HARNESS ONLY. Do not deploy this as a production webhook receiver.
+// Discards events outside configured test conditions and deliberately returns
+// 503 for the first matching delivery to exercise retry and deduplication.
+// Uses random routes, loopback binding, and no raw request/secret logs.
 import http from 'node:http';
 import readline from 'node:readline';
 import {Webhook} from 'standardwebhooks';
