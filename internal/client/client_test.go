@@ -81,9 +81,9 @@ func TestDeleteMissingIsIdempotent(t *testing.T) {
 
 func TestUserAgentUsesBuildVersion(t *testing.T) {
 	for _, test := range []struct{ version, want string }{
-		{"0.2.0-beta.1", "terraform-provider-browserbase/0.2.0-beta.1"},
-		{"1.2.3", "terraform-provider-browserbase/1.2.3"},
-		{"", "terraform-provider-browserbase/dev"},
+		{"0.2.0-beta.1", "terraform-provider-browserbase-policies-webhooks/0.2.0-beta.1"},
+		{"1.2.3", "terraform-provider-browserbase-policies-webhooks/1.2.3"},
+		{"", "terraform-provider-browserbase-policies-webhooks/dev"},
 	} {
 		t.Run(test.want, func(t *testing.T) {
 			s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

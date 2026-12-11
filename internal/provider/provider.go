@@ -7,7 +7,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/browserbase/terraform-provider-browserbase/internal/client"
+	"github.com/browserbase/terraform-provider-browserbase-policies-webhooks/internal/client"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/provider/schema"
@@ -32,6 +32,7 @@ func New(version string) func() provider.Provider {
 }
 
 func (p *BrowserbaseProvider) Metadata(_ context.Context, _ provider.MetadataRequest, resp *provider.MetadataResponse) {
+	// Keep the short HCL resource prefix; the Registry source is separately scoped.
 	resp.TypeName = "browserbase"
 	resp.Version = p.version
 }

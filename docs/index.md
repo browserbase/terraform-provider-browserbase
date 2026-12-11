@@ -1,12 +1,14 @@
 ---
-page_title: "Browserbase Provider"
+page_title: "Browserbase Navigation Policies & Webhooks Provider"
 description: "Manage Browserbase navigation policies and webhook registrations."
 ---
 
-# Browserbase Provider
+# Browserbase Navigation Policies & Webhooks Provider
 
 Community provider for navigation policies and webhook registrations. Uses existing public Browserbase APIs.
 Use Terraform >=1.11 and one project API key per provider configuration.
+The Registry source is `browserbase/browserbase-policies-webhooks`; `browserbase`
+is the local name used in the examples and the resource type prefix.
 
 ```hcl
 provider "browserbase" {} # BROWSERBASE_API_KEY
@@ -30,7 +32,7 @@ terraform {
   required_version = ">= 1.11"
   required_providers {
     browserbase = {
-      source = "browserbase/browserbase"
+      source = "browserbase/browserbase-policies-webhooks"
       version = "0.2.0-beta.1"
     }
   }
