@@ -71,11 +71,11 @@ func (e *HTTPError) Error() string {
 func IsNotFound(err error) bool { var e *HTTPError; return errors.As(err, &e) && e.Status == 404 }
 
 type Client struct {
-	baseURL, apiKey string
-	http            *http.Client
+	baseURL, apiKey, version string
+	http                     *http.Client
 }
 
-func New(baseURL, apiKey string, timeout time.Duration) (*Client, error) {
+func New(baseURL, apiKey string, timeout time.Duration, version string) (*Client, error) {
 	u, err := url.Parse(baseURL)
 	if err != nil || u.Host == "" || (u.Scheme != "https" && u.Scheme != "http") || u.User != nil || u.RawQuery != "" || u.Fragment != "" {
 		return nil, errors.New("invalid API base URL")
@@ -83,7 +83,11 @@ func New(baseURL, apiKey string, timeout time.Duration) (*Client, error) {
 	if strings.TrimSpace(apiKey) == "" {
 		return nil, errors.New("BROWSERBASE_API_KEY must be set")
 	}
-	return &Client{baseURL: strings.TrimRight(baseURL, "/"), apiKey: apiKey, http: &http.Client{
+	version = strings.TrimSpace(version)
+	if version == "" {
+		version = "dev"
+	}
+	return &Client{baseURL: strings.TrimRight(baseURL, "/"), apiKey: apiKey, version: version, http: &http.Client{
 		Timeout:       timeout,
 		CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse },
 	}}, nil
@@ -104,7 +108,7 @@ func (c *Client) request(ctx context.Context, method, resource string, in, out a
 	}
 	req.Header.Set("X-BB-API-Key", c.apiKey)
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("User-Agent", "terraform-provider-browserbase/0.2.0-dev")
+	req.Header.Set("User-Agent", "terraform-provider-browserbase/"+c.version)
 	// Deliberately no request retries: a timed-out POST may have created a policy.
 	res, err := c.http.Do(req)
 	if err != nil {

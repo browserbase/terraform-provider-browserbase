@@ -24,6 +24,7 @@ type multiMock struct {
 	next       int
 	readStatus int
 	rotations  int
+	userAgents map[string]bool
 }
 
 var projects = map[string]string{"mock-a": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "mock-b": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"}
@@ -31,6 +32,10 @@ var projects = map[string]string{"mock-a": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa
 func (a *multiMock) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
+	if a.userAgents == nil {
+		a.userAgents = map[string]bool{}
+	}
+	a.userAgents[r.UserAgent()] = true
 	pid, ok := projects[r.Header.Get("X-BB-API-Key")]
 	if !ok {
 		w.WriteHeader(401)

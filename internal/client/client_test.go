@@ -22,7 +22,7 @@ func TestHTTPFailuresAndNoCreateRetry(t *testing.T) {
 				_, _ = w.Write([]byte(`{"message":"REFLECTED_SECRET"}`))
 			}))
 			defer s.Close()
-			c, err := New(s.URL, "TEST_CREDENTIAL", time.Second)
+			c, err := New(s.URL, "TEST_CREDENTIAL", time.Second, "test")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -43,7 +43,7 @@ func TestHTTPFailuresAndNoCreateRetry(t *testing.T) {
 func TestTimeoutAndCancellation(t *testing.T) {
 	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { time.Sleep(80 * time.Millisecond); w.WriteHeader(200) }))
 	defer s.Close()
-	c, _ := New(s.URL, "test", 10*time.Millisecond)
+	c, _ := New(s.URL, "test", 10*time.Millisecond, "test")
 	_, err := c.Read(context.Background(), "policy")
 	if err == nil || !strings.Contains(err.Error(), "timed out") {
 		t.Fatalf("expected safe timeout, got %v", err)
@@ -64,7 +64,7 @@ func TestRedirectDoesNotForwardCredential(t *testing.T) {
 		w.WriteHeader(302)
 	}))
 	defer s.Close()
-	c, _ := New(s.URL, "test", time.Second)
+	c, _ := New(s.URL, "test", time.Second, "test")
 	_, err := c.Read(context.Background(), "id")
 	if err == nil || calls.Load() != 0 {
 		t.Fatal("redirect unexpectedly followed")
@@ -73,8 +73,33 @@ func TestRedirectDoesNotForwardCredential(t *testing.T) {
 func TestDeleteMissingIsIdempotent(t *testing.T) {
 	s := httptest.NewServer(http.NotFoundHandler())
 	defer s.Close()
-	c, _ := New(s.URL, "test", time.Second)
+	c, _ := New(s.URL, "test", time.Second, "test")
 	if err := c.Delete(context.Background(), "id"); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestUserAgentUsesBuildVersion(t *testing.T) {
+	for _, test := range []struct{ version, want string }{
+		{"0.2.0-beta.1", "terraform-provider-browserbase/0.2.0-beta.1"},
+		{"1.2.3", "terraform-provider-browserbase/1.2.3"},
+		{"", "terraform-provider-browserbase/dev"},
+	} {
+		t.Run(test.want, func(t *testing.T) {
+			s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.UserAgent() != test.want {
+					t.Errorf("User-Agent = %q, want %q", r.UserAgent(), test.want)
+				}
+				_, _ = w.Write([]byte(`{"id":"policy"}`))
+			}))
+			defer s.Close()
+			c, err := New(s.URL, "mock-key", time.Second, test.version)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := c.Read(context.Background(), "policy"); err != nil {
+				t.Fatal(err)
+			}
+		})
 	}
 }
